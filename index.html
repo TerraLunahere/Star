@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>追星人格 · 四象投射测验</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Times New Roman', '宋体', 'SimSun', 'Noto Serif SC', serif;
+            background: #f6eef2;
+            min-height: 100vh;
+            transition: background 0.4s ease;
+            cursor: none;
+        }
+        .cover {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 40% 30%, #ffe4ed, #ffd6e2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.6s ease;
+        }
+        .star-field-cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .cover-star {
+            position: absolute;
+            background: rgba(255,250,250,0.7);
+            clip-path: polygon(50% 0%, 72% 30%, 100% 50%, 72% 70%, 50% 100%, 28% 70%, 0% 50%, 28% 30%);
+            animation: floatStar 10s infinite ease-in-out;
+        }
+        @keyframes floatStar {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.2; }
+            50% { transform: translateY(-18px) rotate(4deg); opacity: 0.6; }
+            100% { transform: translateY(0) rotate(0deg); opacity: 0.2; }
+        }
+        .cover-card {
+            position: relative;
+            z-index: 2;
+            max-width: 560px;
+            width: 90%;
+            background: rgba(255,252,253,0.7);
+            backdrop-filter: blur(18px);
+            border-radius: 40px;
+            padding: 2.8rem 2rem;
+            text-align: center;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.05);
+        }
+        .cover-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #4a2e3a;
+            margin-bottom: 0.5rem;
+        }
+        .cover-sub {
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            color: #c49aab;
+            margin-bottom: 1.8rem;
+        }
+        .cover-poem {
+            font-style: italic;
+            color: #5f3f4b;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            background: rgba(250,242,245,0.5);
+            padding: 1rem;
+            border-radius: 28px;
+        }
+        .cover-btn {
+            background: rgba(235,215,222,0.8);
+            border: none;
+            color: #684c58;
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .cover-btn:hover {
+            background: #e3cdd4;
+            transform: translateY(-1px);
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: rgba(255,252,253,0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 24px 28px 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            display: none;
+        }
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 40px;
+            height: 6px;
+            margin: 20px 0 28px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: #d6a1af;
+            width: 0%;
+            height: 100%;
+            transition: width 0.25s ease;
+        }
+        .question-card {
+            background: white;
+            border-radius: 32px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #4a2e3a;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .option {
+            background: #f8fafc;
+            border-radius: 60px;
+            padding: 12px 20px;
+            border: 1px solid #dee4ed;
+            cursor: pointer;
+            font-weight: 500;
+            color: #2c3e4e;
+            transition: all 0.2s;
+        }
+        .option:hover {
+            background: #eef2f9;
+            border-color: #d6a1af;
+            transform: translateX(4px);
+        }
+        .option.selected {
+            background: #f7e6ec;
+            border-color: #d6a1af;
+            color: #4a2e3a;
+        }
+        button {
+            background: #d6a1af;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 14px 28px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #c28b9c;
+            transform: translateY(-1px);
+        }
+        .result-area {
+            background: linear-gradient(120deg, #fef6f9, #ffffff);
+            border-radius: 32px;
+            padding: 24px;
+            margin-top: 24px;
+            text-align: center;
+            border: 1px solid #f0dfe5;
+        }
+        .result-code {
+            font-family: monospace;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: #d6a1af;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            color: white;
+            margin: 12px 0;
+        }
+        .dim-bar-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+        .dim-item {
+            margin: 10px 0;
+        }
+        .dim-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #5a3e48;
+            margin-bottom: 4px;
+        }
+        .dim-progress {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .dim-fill {
+            height: 100%;
+            background: #d6a1af;
+            border-radius: 4px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .btn-group button {
+            flex: 1;
+            margin-top: 0;
+            background: #e3cdd4;
+            color: #684c58;
+        }
+        .poem {
+            font-style: italic;
+            color: #4a2e3a;
+            line-height: 1.7;
+            text-align: left;
+            margin: 16px 0;
+            white-space: pre-line;
+            font-size: 0.92rem;
+            background: #fff9fb;
+            padding: 20px;
+            border-radius: 24px;
+            border-left: 4px solid #d6a1af;
+        }
+        .analysis-btn {
+            background: #f0e2e7;
+            color: #684c58;
+            border: 1px solid #d6a1af;
+            margin: 12px auto;
+            width: auto;
+            padding: 6px 20px;
+            font-size: 0.9rem;
+        }
+        .analysis-content {
+            transition: all 0.3s ease;
+        }
+        .analysis-content.hide {
+            display: none;
+        }
+        .cr-box {
+            margin-top: 16px;
+        }
+        .cr-text {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #b2828f;
+        }
+        .footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 24px;
+            color: #c7aebb;
+        }
+        .heart-cursor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            width: 24px;
+            height: 24px;
+            filter: drop-shadow(0 0 2px rgba(255,180,190,0.5));
+        }
+        @media (max-width: 600px) {
+            .test-container { padding: 16px; }
+            .question-text { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cover" id="cover">
+    <div class="star-field-cover" id="coverStars"></div>
+    <div class="cover-card">
+        <h1 class="cover-title">追星人格·四象投射测验</h1>
+        <div class="cover-sub">灵魂倒影的旷野诗篇</div>
+        <div class="cover-poem">
+            走进一片空旷的原野，<br>风里有星尘的低语，<br>水面映照你未曾言说的渴望。<br><br>
+            凭第一直觉选择最吸引你的画面，<br>让潜意识带你抵达属于你的“四象人格”——<br>土 · 水 · 风 · 火，以及你独有的浪漫注脚。
+        </div>
+        <button class="cover-btn" id="startBtn">进入旷野</button>
+    </div>
+</div>
+
+<div class="test-container" id="testContainer">
+    <h1 style="font-size:1.8rem; text-align:center; color:#4a2e3a;">追星人格·四象投射测验</h1>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="questionsArea"></div>
+    <div id="resultArea" style="display: none;"></div>
+    <div class="footer">18道诗意情景 + 2道心灵映照 · 收获属于你的四字诗格与浪漫后缀</div>
+</div>
+<div class="global-cr" style="text-align:center; font-size:12px; color:#b28a96; margin:16px 0 24px;">cr TerraLuna🌙</div>
+
+<script>
+    // 18道维度题 (A土 B水 C风 D火)
+    const dimensionQuestions = [
+        { text: "你走在旷野中，起风了。你看到以下几种可以暂时停留的地方。你更可能走向：", options: ["高处孤立的巨石", "有悬崖庇护的山洞", "被风吹过的麦田中央", "靠近村落边缘、看得见炊烟的地方"] },
+        { text: "深夜，你独自坐在草地上，头顶是星空。以下几种夜空中出现的光亮，你更可能注视：", options: ["最亮、位置恒定的北极星", "遥远天河里模糊的星云", "转瞬即逝的流星", "远处城市边缘连绵的万家灯火"] },
+        { text: "你来到一条平静的大河边，水面如镜。你低头看去，以下哪种景象更可能出现在你眼前：", options: ["水底古老的石子", "水面倒映出的你自己的脸", "随着水波微微晃动的月光碎片", "河面上漂浮的许愿灯"] },
+        { text: "如果让你化为旷野中的一株植物，以下哪种形态更接近：", options: ["独自扎根悬崖边的古松", "被溪水滋养的藤蔓", "一阵风过后就会散去的蒲公英", "与周围树木交织成林的大树"] },
+        { text: "天色渐暗，你需要生一堆火。以下关于这堆火的情景，哪一种更自然地发生在你身边：", options: ["用石块围成火塘，火长久稳定燃烧", "火光映着你的侧脸，你静静看着火焰", "不断添加新柴，火舌变幻出不同形状", "火烧得很旺，附近也有其他人围着取暖"] },
+        { text: "旷野尽头隐约传来声音。以下哪种声音更可能被你听到：", options: ["山巅寺庙沉厚的钟声", "山谷中回荡的回声", "四面八方涌来的、无法辨明方向的风声", "远处聚落里人们合唱的歌谣"] },
+        { text: "你只能从旷野中带走一件东西。以下物品更可能被你选择：", options: ["一块形状独特的岩石标本", "一段对着回声山谷录下的哼唱", "一片从空中飘落进掌心的羽毛", "一张画满了陌生路人的素描"] },
+        { text: "旅程结束，你回望这片旷野。以下名称更可能出现在你心中：", options: ["寂静之地", "镜湖之境", "风过回廊", "篝火之夜"] },
+        { text: "你站在山谷间，对着空谷发出一个声音。以下回声的特征更符合你的想象：", options: ["一声低沉悠长的回响，逐渐消失", "你的声音被清晰地复制回来，音色比原声更美", "回声层层叠叠，每次都不太一样，最后消散", "山谷中同时传来好几个人的回声，交织在一起"] },
+        { text: "大雨过后，旷野中出现了一条新的小径。以下哪种路径更吸引你：", options: ["笔直坚硬、通向远方高山的路径", "蜿蜒、两旁有水洼倒映天空的小路", "不断分岔、通向多个方向的路", "与多人足迹重叠、显然被许多人走过的路"] },
+        { text: "夜晚，一堆篝火旁有几个空位。你更可能坐在：", options: ["离火最近、最温暖的位置，独自一人", "可以看见火光映照自己影子的位置", "随时可以站起来走开、不受拘束的边缘位置", "与其他几个人紧挨着坐在一起"] },
+        { text: "一颗流星划过夜空。以下哪种反应更接近你的第一念头：", options: ["希望这颗星永远不要消失", "那颗星坠落的样子，像某个时刻的自己", "下一颗什么时候来", "刚才有人和我看到同一颗流星吗"] },
+        { text: "清晨，雾霭笼罩着旷野。你更愿意看见：", options: ["远处一座形状固定的山峰", "雾气中自己若隐若现的影子", "雾气流动、不断变化的形态", "雾气中隐约出现的人形，不止一个"] },
+        { text: "你捡起一块石头握在手心。以下哪种感觉更符合你的体验：", options: ["它的重量让你感到踏实", "你想象这块石头曾经见证过什么故事", "你很快放下它，继续往前走", "你想知道是否还有别人也捡起过同样的石头"] },
+        { text: "一颗种子被风吹过旷野。你更关注的是：", options: ["它最终落在哪片土地上", "它来自哪棵植物", "它会在风中飘多久", "是否还有其他种子和它一起飞"] },
+        { text: "你站在清澈的湖边，能看到水面下的景象。你更可能注意到：", options: ["沉在水底、纹丝不动的石头", "自己倒影在水下的延伸", "游来游去、不停变换位置的小鱼", "水草间相互依偎的两条鱼"] },
+        { text: "日落时分，天空呈现出一种颜色。以下哪种颜色更让你驻足：", options: ["深邃的暗蓝，近乎黑色", "柔和的水红，像镜子反射", "变幻的紫橙，每一秒都不同", "温暖的金黄，像远处人家的灯火"] },
+        { text: "你沿着旷野中的一条路走了很久，前方出现了一个分岔口。你更可能：", options: ["选择看起来更直、更稳的那条", "停下来，思考自己走过的路", "尝试一条新的、没走过的岔路", "等待看看是否有其他人也来到这里，再决定"] }
+    ];
+    // 第19题 (浪漫倾向 + 自我倾向权重)
+    const dreamQuestion = {
+        text: "你坐在湖边，水面泛起涟漪。水纹中浮现出一些画面。以下哪种画面更自然地出现在你眼前？",
+        options: ["一片独自飘落的羽毛", "一轮明月的倒影，完整而寂静", "一个人的背影，你想走近看清他的脸", "一群萤火虫，忽明忽暗，散入夜色"],
+        weights: { romantic: [0, 0, 3, 1], self: [0, 2, 1, 0] }  // 浪漫倾向权重 / 自我倾向权重
+    };
+    // 第20题 (亲密依赖权重 + 情感张力权重)
+    const cpQuestion = {
+        text: "远处的草地上，有两个人站在一起。以下哪种姿态更自然地出现在你眼前？",
+        options: ["并肩站立，各自望向远方", "一个人轻轻靠在另一个人的肩头", "他们正在对视，仿佛周围的世界都消失了", "他们正在争吵，然后其中一人转身离开"],
+        weights: { intimacy: [1, 2, 3, 0], tension: [0, 0, 1, 2] }
+    };
+
+    const typeMap = {
+        "++++": "万象归尘", "+++-": "静水流云", "++-+": "磐石映焰", "++--": "深潭孤影",
+        "+-++": "远山行风", "+-+-": "长阶听风", "+--+": "岩上观火", "+---": "独守空原",
+        "-+++": "浮光掠影", "-++-": "萍踪镜语", "-+-+": "露梦燃灯", "-+--": "月下独酌",
+        "--++": "过客逐尘", "--+-": "风过无痕", "---+": "星火游民", "----": "云外闲人"
+    };
+
+    const typeDescriptions = {
+        "万象归尘": "全方位投入，追星是生活的主旋律，长情、投射、追新、混圈，能量丰沛。",
+        "静水流云": "长情且善于内化，喜欢新鲜变化，但独自沉浸，不依赖群体。",
+        "磐石映焰": "忠诚于偶像并投射理想自我，热爱集体应援，但不太追新。",
+        "深潭孤影": "长情，把偶像当作理想自我的镜子，独自默默成长，不混圈不追新。",
+        "远山行风": "长情但喜欢新鲜，享受粉丝社群，客观欣赏，较少自我投射。",
+        "长阶听风": "长情且追新，独自一人静静欣赏，不投射不混圈。",
+        "岩上观火": "长情，热爱集体应援，不投射不追新，是粉丝群里的稳定基石。",
+        "独守空原": "长情但佛系，默默支持，不投射、不追新、不混圈，独自守望。",
+        "浮光掠影": "易爬墙，喜欢在不同偶像身上投射理想自我，混圈且追新，情感丰富。",
+        "萍踪镜语": "短情，投射，追新，独自创作或内化，像水面浮萍来去无痕。",
+        "露梦燃灯": "短情，投射，热爱集体应援，在群体中寻找理想自我的共鸣。",
+        "月下独酌": "短情，投射，独自幻想，把每个偶像当作短暂的镜像容器。",
+        "过客逐尘": "短情，不投射，追新且混圈，哪里有热闹就去哪里，随性自由。",
+        "风过无痕": "短情，不投射，追新但独自，刷到就看，看过就忘，轻盈如风。",
+        "星火游民": "短情，不投射，不追新，但喜欢粉丝社群的温暖，为陪伴而来。",
+        "云外闲人": "完全佛系，偶尔看看，不投射、不花钱、不混圈、不嗑CP，云淡风轻。"
+    };
+
+    let currentIndex = 0;
+    let allQuestions = [];
+    let dimensionScores = { earth: 0, water: 0, wind: 0, fire: 0 };
+    let dreamRomantic = 0, dreamSelf = 0;
+    let cpIntimacy = 0, cpTension = 0;
+    let totalQuestionsCount = 0;
+
+    function generateCoverStars() {
+        const container = document.getElementById('coverStars');
+        if (!container) return;
+        container.innerHTML = '';
+        for (let i = 0; i < 55; i++) {
+            const star = document.createElement('div');
+            star.className = 'cover-star';
+            const size = Math.random() * 14 + 4;
+            star.style.width = size + 'px';
+            star.style.height = size * 1.4 + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 8 + 's';
+            star.style.animationDuration = Math.random() * 8 + 5 + 's';
+            container.appendChild(star);
+        }
+    }
+
+    function initHeartCursor() {
+        if (window.matchMedia('(pointer: coarse)').matches) return;
+        const cursorDiv = document.createElement('div');
+        cursorDiv.className = 'heart-cursor';
+        cursorDiv.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.27 2 8.5 2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.54L12 21.35Z" 
+            fill="rgba(255,220,230,0.55)" stroke="rgba(255,190,200,0.4)" stroke-width="0.6"/></svg>`;
+        document.body.appendChild(cursorDiv);
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            cursorDiv.style.left = (mouseX - 12) + 'px';
+            cursorDiv.style.top = (mouseY - 12) + 'px';
+            cursorDiv.style.opacity = '0.75';
+            cursorDiv.style.transform = 'scale(1.05)';
+            clearTimeout(window.heartReset);
+            window.heartReset = setTimeout(() => { cursorDiv.style.transform = 'scale(1)'; }, 80);
+        });
+        document.addEventListener('mouseleave', () => { cursorDiv.style.opacity = '0'; });
+        document.addEventListener('mouseenter', () => { if (mouseX && mouseY) cursorDiv.style.opacity = '0.75'; });
+    }
+
+    function buildQuestions() {
+        let qs = [];
+        for (let i = 0; i < dimensionQuestions.length; i++) {
+            qs.push({ type: 'dim', data: dimensionQuestions[i] });
+        }
+        qs.push({ type: 'dream', data: dreamQuestion });
+        qs.push({ type: 'cp', data: cpQuestion });
+        return qs;
+    }
+
+    function renderQuestion() {
+        if (currentIndex >= allQuestions.length) {
+            finishTest();
+            return;
+        }
+        const q = allQuestions[currentIndex];
+        let html = `<div class="question-card"><div class="question-text">${q.data.text}</div><div class="options">`;
+        for (let i = 0; i < q.data.options.length; i++) {
+            html += `<div class="option" data-opt="${i}">${q.data.options[i]}</div>`;
+        }
+        html += `</div></div>`;
+        document.getElementById('questionsArea').innerHTML = html;
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.onclick = () => {
+                document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                if (navigator.vibrate) navigator.vibrate(30);
+            };
+        });
+        document.getElementById('progressFill').style.width = ((currentIndex / totalQuestionsCount) * 100) + '%';
+    }
+
+    function nextQuestion() {
+        const selected = document.querySelector('.option.selected');
+        if (!selected) { alert("请选择一个选项"); return; }
+        const optIdx = parseInt(selected.dataset.opt);
+        const q = allQuestions[currentIndex];
+        if (q.type === 'dim') {
+            const mapping = {0:'earth',1:'water',2:'wind',3:'fire'};
+            const dim = mapping[optIdx];
+            dimensionScores[dim]++;
+        } else if (q.type === 'dream') {
+            dreamRomantic = q.data.weights.romantic[optIdx];
+            dreamSelf = q.data.weights.self[optIdx];
+        } else if (q.type === 'cp') {
+            cpIntimacy = q.data.weights.intimacy[optIdx];
+            cpTension = q.data.weights.tension[optIdx];
+        }
+        currentIndex++;
+        if (currentIndex < allQuestions.length) renderQuestion();
+        else finishTest();
+    }
+
+    // 根据维度和后缀生成个性化诗意分析
+    function generatePersonalizedPoem(baseType, suffixes, scores) {
+        const earth = scores.earth, water = scores.water, wind = scores.wind, fire = scores.fire;
+        const earthLevel = earth >= 12 ? "高" : (earth >= 6 ? "中" : "低");
+        const waterLevel = water >= 12 ? "高" : (water >= 6 ? "中" : "低");
+        const windLevel = wind >= 12 ? "高" : (wind >= 6 ? "中" : "低");
+        const fireLevel = fire >= 12 ? "高" : (fire >= 6 ? "中" : "低");
+        
+        let poem = "";
+        // 自然意象开篇（根据类型名称）
+        if (baseType === "深潭孤影") {
+            poem = "你是旷野深处一泓无人惊扰的潭水。水面幽静，却能照见最清晰的倒影。";
+        } else if (baseType === "万象归尘") {
+            poem = "你是旷野上变幻的流云与星辰，万物皆可入你眼底。追星对你而言，是一场盛大而自由的共振。";
+        } else if (baseType === "静水流云") {
+            poem = "你是山涧里静静流淌的溪水，偶尔抬头望向天际飘过的云。";
+        } else if (baseType === "磐石映焰") {
+            poem = "你是山巅上一块历经风霜的磐石，火光映照出你沉默而炽热的忠诚。";
+        } else if (baseType === "远山行风") {
+            poem = "你是远行者在山脊上遇见的山风，带着新鲜的气息，也带着远方的故事。";
+        } else if (baseType === "长阶听风") {
+            poem = "你是古寺长阶上独坐的听风者，岁月漫长，你只听风吟。";
+        } else if (baseType === "岩上观火") {
+            poem = "你是岩石上静观篝火的旅人，火光温暖，但你更爱人群相聚的温度。";
+        } else if (baseType === "独守空原") {
+            poem = "你是旷野尽头一棵孤树，根系深扎，独自守望四季轮回。";
+        } else if (baseType === "浮光掠影") {
+            poem = "你是水面上一闪而过的浮光，追逐着每一个崭新的倒影。";
+        } else if (baseType === "萍踪镜语") {
+            poem = "你是湖心漂荡的浮萍，每一面镜子都映出你不同时刻的模样。";
+        } else if (baseType === "露梦燃灯") {
+            poem = "你是清晨草叶上的露珠，映着朝霞，也燃着一盏微小的梦灯。";
+        } else if (baseType === "月下独酌") {
+            poem = "你是月下独酌的诗人，举杯邀影，与自己对话。";
+        } else if (baseType === "过客逐尘") {
+            poem = "你是风中的过客，追逐着每一粒扬起的尘埃，乐此不疲。";
+        } else if (baseType === "风过无痕") {
+            poem = "你是一阵穿堂而过的风，拂过万物，却从不留下痕迹。";
+        } else if (baseType === "星火游民") {
+            poem = "你是暗夜里飘忽的星火，喜欢在人群中找到同频的微光。";
+        } else {
+            poem = "你是云外的闲人，看山是山，看星是星，心无挂碍。";
+        }
+        
+        // 追星行为的诗意转译
+        poem += "\n\n";
+        if (earthLevel === "高") poem += "你的喜欢很长情，像一棵扎根千年的树，年轮里刻满某个人的名字。";
+        else if (earthLevel === "中") poem += "你愿意停留，但也不害怕告别，像候鸟记得归途也向往远方。";
+        else poem += "你轻盈地穿梭，喜欢是此刻的浪花，不必永恒。";
+        
+        if (waterLevel === "高") poem += "你在他身上看见自己渴望成为的模样，追星是一场温柔的自我重塑。";
+        else if (waterLevel === "中") poem += "你偶尔从他身上照见自己的影子，但很快又回到自己的轨道。";
+        else poem += "你清醒地欣赏，他是他，你是你，两条平行线各自美丽。";
+        
+        if (windLevel === "高") poem += "你迷恋新鲜感，每一次回归都是新的冒险，你永远期待下一首。";
+        else if (windLevel === "中") poem += "你愿意尝试新的旋律，但心里总有一两首老歌单曲循环。";
+        else poem += "你喜欢安定，一首歌可以听很多年，一个人可以喜欢很久。";
+        
+        if (fireLevel === "高") poem += "你热爱人群中的应援声，那是你心跳的节拍，孤独被集体吞没。";
+        else if (fireLevel === "中") poem += "你享受偶尔的相聚，也珍惜独处的安静，平衡自在。";
+        else poem += "你独自走在旷野，星光就是你的同伴，不必喧哗。";
+        
+        // 后缀含义
+        if (suffixes.includes("幻")) poem += "\n\n你心里藏着一场未完成的浪漫，像月色里模糊的约定，你渴望一段理想化的情感联结。";
+        if (suffixes.includes("镜")) poem += "\n\n你擅长从偶像身上看见理想自我的碎片，追星于你，是一面映照成长的镜子。";
+        if (suffixes.includes("从")) poem += "\n\n你容易被两个人之间的温情打动，羁绊的温度比单人的光芒更让你心动。";
+        if (suffixes.includes("烈")) poem += "\n\n你对戏剧性的张力有隐秘的着迷，虐心的故事里藏着让你心颤的美。";
+        
+        poem += `\n\n你是「${baseType}」—— ${typeDescriptions[baseType] || "独一无二的存在"}`;
+        poem += "\n愿你在追星的星河里，始终看见自己的光。";
+        return poem;
+    }
+
+    function finishTest() {
+        const earthHigh = dimensionScores.earth >= 9;
+        const waterHigh = dimensionScores.water >= 9;
+        const windHigh = dimensionScores.wind >= 9;
+        const fireHigh = dimensionScores.fire >= 9;
+        const code = (earthHigh?'+':'-') + (waterHigh?'+':'-') + (windHigh?'+':'-') + (fireHigh?'+':'-');
+        const baseType = typeMap[code] || "云外闲人";
+        const description = typeDescriptions[baseType];
+        
+        let suffixes = [];
+        if (dreamRomantic >= 2) suffixes.push("幻");
+        if (dreamSelf >= 2) suffixes.push("镜");
+        if (cpIntimacy >= 2) suffixes.push("从");
+        if (cpTension >= 2) suffixes.push("烈");
+        let suffixStr = suffixes.length ? "·" + suffixes.join("") : "";
+        const finalType = baseType + suffixStr;
+        
+        const earthPct = Math.round(dimensionScores.earth / 18 * 100);
+        const waterPct = Math.round(dimensionScores.water / 18 * 100);
+        const windPct = Math.round(dimensionScores.wind / 18 * 100);
+        const firePct = Math.round(dimensionScores.fire / 18 * 100);
+        
+        const personalizedPoem = generatePersonalizedPoem(baseType, suffixes, dimensionScores);
+        const cr = Math.min(95, 60 + Math.floor(Math.random() * 30));
+        
+        const dimBars = `
+            <div class="dim-item"><div class="dim-label"><span>土 · 磐石 ${earthPct}%</span><span>长情↔易变</span></div><div class="dim-progress"><div class="dim-fill" style="width:${earthPct}%"></div></div></div>
+            <div class="dim-item"><div class="dim-label"><span>水 · 镜渊 ${waterPct}%</span><span>投射↔客观</span></div><div class="dim-progress"><div class="dim-fill" style="width:${waterPct}%"></div></div></div>
+            <div class="dim-item"><div class="dim-label"><span>风 · 风痕 ${windPct}%</span><span>追新↔守旧</span></div><div class="dim-progress"><div class="dim-fill" style="width:${windPct}%"></div></div></div>
+            <div class="dim-item"><div class="dim-label"><span>火 · 焰巢 ${firePct}%</span><span>社群↔独行</span></div><div class="dim-progress"><div class="dim-fill" style="width:${firePct}%"></div></div></div>
+        `;
+        
+        // 后缀解释（仅显示触发的）
+        let suffixDesc = "";
+        if (suffixes.length) {
+            let descItems = [];
+            if (suffixes.includes("幻")) descItems.push("·幻：浪漫幻梦者 — 对理想化的浪漫关系有强烈渴望");
+            if (suffixes.includes("镜")) descItems.push("·镜：自观镜像者 — 在偶像身上看见理想自我的影子");
+            if (suffixes.includes("从")) descItems.push("·从：依恋织网者 — 容易被偶像之间的温情互动打动");
+            if (suffixes.includes("烈")) descItems.push("·烈：张力追寻者 — 对情感冲突、戏剧性张力有兴趣");
+            suffixDesc = `<div style="margin:12px 0; font-size:0.8rem; color:#b2828f; background:#fef0f5; padding:8px 12px; border-radius:20px;">✨ ${descItems.join(' · ')}</div>`;
+        }
+        
+        document.getElementById('resultArea').innerHTML = `
+            <div class="result-area" id="cardArea">
+                <h2>你的追星人格</h2>
+                <div class="result-code">${finalType}</div>
+                <p class="result-desc" style="margin:12px 0;">${description}</p>
+                ${suffixDesc}
+                <div class="dim-bar-group">${dimBars}</div>
+                <div class="cr-box"><div class="cr-text">结果可信度：${cr}%</div><div class="dim-progress"><div class="dim-fill" style="width:${cr}%; background:#d6a1af"></div></div></div>
+                <button id="toggleAnalysisBtn" class="analysis-btn">人格分析</button>
+                <div id="analysisContent" class="analysis-content hide"><div class="poem">${personalizedPoem}</div></div>
+            </div>
+            <div class="btn-group">
+                <button onclick="shareCard()">分享卡片</button>
+                <button onclick="shareTest()">分享测试</button>
+                <button onclick="showOpposite()">反差最大风格</button>
+                <button onclick="restartTest()">重新测试</button>
+            </div>
+        `;
+        document.getElementById('resultArea').style.display = 'block';
+        document.getElementById('questionsArea').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'none';
+        
+        const toggleBtn = document.getElementById('toggleAnalysisBtn');
+        const analysisDiv = document.getElementById('analysisContent');
+        toggleBtn.onclick = () => analysisDiv.classList.toggle('hide');
+        
+        window.currentResult = { baseType, finalType, dimensionScores };
+    }
+    
+    function shareCard() {
+        const element = document.getElementById('cardArea');
+        if (!element) return;
+        html2canvas(element, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = '追星人格结果.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }).catch(() => alert("生成失败，可尝试截图"));
+    }
+    
+    function shareTest() {
+        const url = window.location.href;
+        if (navigator.share) {
+            navigator.share({ title: '追星人格·四象投射测验', text: '测测你的追星人格代码', url: url });
+        } else {
+            navigator.clipboard.writeText(url).then(() => alert("链接已复制，快去分享给朋友吧~"));
+        }
+    }
+    
+    function showOpposite() {
+        if (!window.currentResult) return;
+        const s = window.currentResult.dimensionScores;
+        const oppEarth = 18 - s.earth;
+        const oppWater = 18 - s.water;
+        const oppWind = 18 - s.wind;
+        const oppFire = 18 - s.fire;
+        const earthHigh = oppEarth >= 9;
+        const waterHigh = oppWater >= 9;
+        const windHigh = oppWind >= 9;
+        const fireHigh = oppFire >= 9;
+        const code = (earthHigh?'+':'-') + (waterHigh?'+':'-') + (windHigh?'+':'-') + (fireHigh?'+':'-');
+        const baseType = typeMap[code] || "云外闲人";
+        const description = typeDescriptions[baseType];
+        document.getElementById('resultArea').innerHTML = `
+            <div class="result-area">
+                <h2>反差最大风格</h2>
+                <div class="result-code">${baseType}</div>
+                <p class="result-desc">${description}</p>
+                <p style="margin-top:12px; font-size:0.85rem;">这是与你当前维度完全相反的追星人格，或许是你潜藏的另一面。</p>
+            </div>
+            <div class="btn-group"><button onclick="restartTest()">重新测试</button></div>
+        `;
+    }
+    
+    function restartTest() {
+        currentIndex = 0;
+        dimensionScores = { earth: 0, water: 0, wind: 0, fire: 0 };
+        dreamRomantic = 0; dreamSelf = 0;
+        cpIntimacy = 0; cpTension = 0;
+        allQuestions = buildQuestions();
+        totalQuestionsCount = allQuestions.length;
+        document.getElementById('questionsArea').style.display = 'block';
+        document.getElementById('resultArea').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'block';
+        renderQuestion();
+    }
+    
+    function startTest() {
+        document.getElementById('cover').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('cover').style.display = 'none';
+            document.getElementById('testContainer').style.display = 'block';
+            allQuestions = buildQuestions();
+            totalQuestionsCount = allQuestions.length;
+            renderQuestion();
+        }, 500);
+    }
+    
+    window.onload = () => {
+        generateCoverStars();
+        initHeartCursor();
+        document.getElementById('startBtn').onclick = startTest;
+        const nextBtn = document.createElement('button');
+        nextBtn.id = 'nextBtn';
+        nextBtn.textContent = '下一题';
+        nextBtn.onclick = nextQuestion;
+        document.getElementById('testContainer').appendChild(nextBtn);
+    };
+</script>
+</body>
+</html>
